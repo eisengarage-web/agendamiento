@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Eisen Garage — Agendar</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f2f2f7;color:#1c1c1e;min-height:100vh}
+header{background:#0f3460;color:#fff;padding:18px 20px 14px;text-align:center}
+header h1{font-size:1.3rem;font-weight:700}
+header p{font-size:.8rem;opacity:.75;margin-top:3px}
+.container{max-width:460px;margin:0 auto;padding:14px 12px 40px}
+.card{background:#fff;border-radius:14px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card-title{font-size:.78rem;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.svc-btn{width:100%;display:flex;align-items:center;gap:14px;padding:15px 14px;margin-bottom:10px;border:1.5px solid #e5e5ea;border-radius:10px;background:#fff;cursor:pointer;text-align:left;transition:all .15s;font-size:.95rem}
+.svc-btn:active{border-color:#0f3460;background:#eef2ff}
+.svc-icon{font-size:1.4rem;min-width:30px;text-align:center}
+.svc-nombre{font-weight:600;color:#1c1c1e}
+.date-group{margin-bottom:18px}
+.date-label{font-size:.88rem;font-weight:700;color:#0f3460;margin-bottom:10px;text-transform:capitalize}
+.slot-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin-bottom:8px;border:1.5px solid #e5e5ea;border-radius:10px;background:#fff;cursor:pointer;transition:all .15s}
+.slot-btn:active,.slot-btn.sel{border-color:#0f3460;background:#eef2ff}
+.slot-hora{font-weight:700;color:#0f3460;font-size:1rem}
+.slot-badge{font-size:.73rem;font-weight:600;color:#34c759;background:#edfaf1;padding:3px 9px;border-radius:20px}
+.form-group{margin-bottom:14px}
+label{display:block;font-size:.78rem;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+input,textarea{width:100%;padding:12px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:.95rem;color:#1c1c1e;background:#fff;-webkit-appearance:none;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#0f3460}
+textarea{resize:none;height:70px}
+.hint{font-size:.75rem;color:#8e8e93;margin-top:4px}
+.resumen-box{background:#f2f2f7;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:.88rem;line-height:1.7}
+.resumen-box strong{color:#0f3460}
+.btn-primary{width:100%;padding:15px;background:#0f3460;color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn-primary:disabled{background:#c7c7cc;cursor:not-allowed}
+.btn-back{display:flex;align-items:center;gap:6px;background:none;border:none;color:#0f3460;font-size:.88rem;font-weight:600;cursor:pointer;padding:0;margin-bottom:14px}
+.msg-err{background:#fff0f0;color:#c0392b;border:1px solid #f5c6cb;padding:11px 13px;border-radius:10px;font-size:.88rem;margin-bottom:12px}
+.spinner-wrap{text-align:center;padding:40px 0;color:#8e8e93;font-size:.9rem}
+.spinner{width:28px;height:28px;border:3px solid #e5e5ea;border-top-color:#0f3460;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.confirmacion{text-align:center;padding:20px 8px}
+.check-icon{width:68px;height:68px;background:#0f3460;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 18px}
+.confirmacion h2{font-size:1.25rem;color:#0f3460;margin-bottom:6px}
+.confirmacion .sub{font-size:.88rem;color:#8e8e93;margin-bottom:18px}
+.detalle{background:#f2f2f7;border-radius:10px;padding:14px;text-align:left;margin-bottom:16px}
+.detalle p{font-size:.9rem;color:#3a3a3c;padding:5px 0;border-bottom:1px solid #e5e5ea}
+.detalle p:last-child{border-bottom:none}
+.detalle span{font-weight:600;color:#1c1c1e}
+.footer-tel{font-size:.82rem;color:#8e8e93;text-align:center;margin-top:10px;line-height:1.6}
+.vacio{text-align:center;padding:20px 10px;color:#8e8e93;font-size:.9rem;line-height:1.6}
+.steps{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 0 4px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:#e5e5ea;transition:all .2s}
+.step-dot.active{background:#0f3460;width:20px;border-radius:4px}
+.espera-banner{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:16px;margin-bottom:12px;text-align:center}
+.espera-banner p{font-size:.9rem;color:#7b5800;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔧 Eisen Garage</h1>
+  <p>Agenda tu mantención programada</p>
+</header>
+<div class="container" id="app">
+  <div class="spinner-wrap"><div class="spinner"></div>Cargando…</div>
+</div>
+
+<script>
+// ⚠️ REEMPLAZA CON TU URL DE APPS SCRIPT
+var API = 'https://script.google.com/macros/s/AKfycbyK2G3kD7ln2BROKOKuLmWFgVPBH6mQ74Q-wsX2YuzlbvrEiBDFa0566NuIufHwmqCf/exec';
+
+var step=1, servicios=[], selectedSvc=null, slots=[], selectedSlot=null;
+var ICONOS={S1:'🔍',S2:'🔬',S3:'🚗',S4:'🛒',S5:'🔧'};
+
+function apiGet(action, params) {
+  var url = API + '?action=' + action;
+  if (params) Object.keys(params).forEach(function(k){ url += '&'+k+'='+encodeURIComponent(params[k]); });
+  return fetch(url).then(function(r){ return r.json(); });
+}
+
+function apiPost(data) {
+  return fetch(API, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }).then(function(r){ return r.json(); });
+}
+
+window.onload = function(){ cargarServicios(); };
+
+function cargarServicios(){
+  step=1; renderSteps();
+  setApp('<div class="spinner-wrap"><div class="spinner"></div>Cargando servicios…</div>');
+  apiGet('getServiciosActivos').then(renderServicios).catch(function(){
+    setApp('<div class="card"><div class="vacio">Error al cargar. Recarga la página.</div></div>');
+  });
+}
+
+function renderServicios(data){
+  servicios=data||[];
+  if(!servicios.length){
+    setApp('<div class="card"><div class="vacio">No hay servicios disponibles.<br>Llámanos: <strong>+56 9 6630 2552</strong></div></div>');
+    return;
+  }
+  var html='<div class="card"><p class="card-title">¿Qué necesitas?</p>';
+  servicios.forEach(function(s,i){
+    html+='<button class="svc-btn" onclick="seleccionarSvc('+i+')">'
+      +'<span class="svc-icon">'+(ICONOS[s.id]||'🔧')+'</span>'
+      +'<span class="svc-nombre">'+s.nombre+'</span></button>';
+  });
+  html+='</div><p class="footer-tel">📞 +56 9 6630 2552<br>📍 Gulutren 022, Peumo</p>';
+  setApp(html);
+}
+
+function seleccionarSvc(i){ selectedSvc=servicios[i]; cargarSlots(); }
+
+function cargarSlots(){
+  step=2; renderSteps();
+  setApp('<div class="spinner-wrap"><div class="spinner"></div>Cargando horarios…</div>');
+  apiGet('getSlotsDisponibles', {svcId: selectedSvc.id}).then(renderSlots).catch(function(){
+    setApp('<div class="card"><div class="vacio">Error al cargar horarios.</div></div>');
+  });
+}
+
+function renderSlots(data){
+  slots=data||[];
+  if(!slots.length){ mostrarListaEspera(); return; }
+  var html='<button class="btn-back" onclick="cargarServicios()">← Volver</button>';
+  html+='<div class="card"><p class="card-title">'+selectedSvc.nombre+'</p>';
+  var grupos={};
+  slots.forEach(function(s,i){ if(!grupos[s.fecha]) grupos[s.fecha]=[]; grupos[s.fecha].push({s:s,i:i}); });
+  Object.keys(grupos).sort().forEach(function(f){
+    var g=grupos[f], pr=g[0].s;
+    html+='<div class="date-group"><div class="date-label">📅 '+pr.dia+' '+pr.fechaDisplay+'</div>';
+    g.forEach(function(item){
+      html+='<button class="slot-btn" id="sl-'+item.i+'" onclick="seleccionarSlot('+item.i+')">'
+        +'<span class="slot-hora">🕐 '+item.s.hora+' hrs</span>'
+        +'<span class="slot-badge">Disponible</span></button>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  setApp(html);
+}
+
+function seleccionarSlot(i){
+  document.querySelectorAll('.slot-btn').forEach(function(b){b.classList.remove('sel');});
+  document.getElementById('sl-'+i).classList.add('sel');
+  selectedSlot=slots[i];
+  setTimeout(mostrarFormulario,150);
+}
+
+function mostrarListaEspera(){
+  var html='<button class="btn-back" onclick="cargarServicios()">← Volver</button>';
+  html+='<div class="espera-banner"><p>😕 No hay horas disponibles para <strong>'+selectedSvc.nombre+'</strong>.<br>Deja tus datos y te avisamos cuando abramos nuevos cupos.</p></div>';
+  html+='<div class="card"><p class="card-title">Lista de espera</p>';
+  html+='<div id="msg-espera"></div>';
+  html+='<div class="form-group"><label>Nombre *</label><input type="text" id="esp-nombre" autocomplete="name"/></div>';
+  html+='<div class="form-group"><label>Teléfono *</label><input type="tel" id="esp-tel" autocomplete="tel"/></div>';
+  html+='<div class="form-group"><label>Vehículo o patente</label><input type="text" id="esp-vehiculo" placeholder="Opcional"/></div>';
+  html+='<div class="form-group"><label>Preferencia horaria</label><input type="text" id="esp-pref" placeholder="Ej: mañanas, martes (opcional)"/></div>';
+  html+='<div class="form-group"><label>Mensaje</label><textarea id="esp-msg" placeholder="Opcional"></textarea></div>';
+  html+='<button class="btn-primary" id="btn-esp" onclick="enviarEspera()">Solicitar cupo</button></div>';
+  html+='<p class="footer-tel">📞 +56 9 6630 2552<br>📍 Gulutren 022, Peumo</p>';
+  setApp(html);
+}
+
+function enviarEspera(){
+  var nombre=(document.getElementById('esp-nombre').value||'').trim();
+  var tel=(document.getElementById('esp-tel').value||'').trim();
+  var msgDiv=document.getElementById('msg-espera');
+  if(!nombre){msgDiv.innerHTML='<div class="msg-err">Ingresa tu nombre.</div>';return;}
+  if(!tel){msgDiv.innerHTML='<div class="msg-err">Ingresa tu teléfono.</div>';return;}
+  var btn=document.getElementById('btn-esp'); btn.disabled=true; btn.textContent='Enviando…';
+  apiPost({action:'addListaEspera',nombre:nombre,telefono:tel,svcId:selectedSvc.id,svcNombre:selectedSvc.nombre,
+    vehiculo:(document.getElementById('esp-vehiculo').value||'').trim(),
+    preferencia:(document.getElementById('esp-pref').value||'').trim(),
+    mensaje:(document.getElementById('esp-msg').value||'').trim()
+  }).then(function(r){
+    if(r.ok) setApp('<div class="card"><div class="confirmacion"><div class="check-icon">📋</div><h2>Solicitud recibida</h2><p class="sub">Te contactaremos cuando tengamos disponibilidad.</p><p class="footer-tel">📞 +56 9 6630 2552</p></div></div>');
+    else{ msgDiv.innerHTML='<div class="msg-err">Error al enviar.</div>'; btn.disabled=false; btn.textContent='Solicitar cupo'; }
+  });
+}
+
+function mostrarFormulario(){
+  step=3; renderSteps();
+  var s=selectedSlot;
+  var html='<button class="btn-back" onclick="cargarSlots()">← Volver</button><div class="card">';
+  html+='<div class="resumen-box">Servicio: <strong>'+selectedSvc.nombre+'</strong><br>Fecha: <strong>'+s.dia+' '+s.fechaDisplay+'</strong><br>Hora: <strong>'+s.hora+' hrs</strong></div>';
+  html+='<p class="card-title">Tus datos</p><div id="msg-area"></div>';
+  html+='<div class="form-group"><label>Nombre completo *</label><input type="text" id="inp-nombre" autocomplete="name"/></div>';
+  html+='<div class="form-group"><label>Teléfono *</label><input type="tel" id="inp-tel" autocomplete="tel"/></div>';
+  html+='<div class="form-group"><label>Vehículo o patente</label><input type="text" id="inp-vehiculo" placeholder="Opcional"/><p class="hint">Tractores o maquinaria sin patente son bienvenidos.</p></div>';
+  html+='<div class="form-group"><label>Mensaje</label><textarea id="inp-msg" placeholder="Opcional"></textarea></div>';
+  html+='<button class="btn-primary" id="btn-conf" onclick="confirmar()">Confirmar reserva</button></div>';
+  setApp(html);
+}
+
+function confirmar(){
+  var nombre=(document.getElementById('inp-nombre').value||'').trim();
+  var telefono=(document.getElementById('inp-tel').value||'').trim();
+  var vehiculo=(document.getElementById('inp-vehiculo').value||'').trim();
+  var mensaje=(document.getElementById('inp-msg').value||'').trim();
+  var msgDiv=document.getElementById('msg-area');
+  if(!nombre){msgDiv.innerHTML='<div class="msg-err">Ingresa tu nombre.</div>';return;}
+  if(!telefono){msgDiv.innerHTML='<div class="msg-err">Ingresa tu teléfono.</div>';return;}
+  var btn=document.getElementById('btn-conf'); btn.disabled=true; btn.textContent='Reservando…';
+  apiPost({action:'bookSlot',sheetRow:selectedSlot.sheetRow,svcId:selectedSvc.id,svcNombre:selectedSvc.nombre,
+    nombre:nombre,telefono:telefono,vehiculo:vehiculo,mensaje:mensaje})
+  .then(function(res){
+    if(res.ok){ step=4; renderSteps(); mostrarConfirmacion(nombre,vehiculo); }
+    else{ msgDiv.innerHTML='<div class="msg-err">'+(res.msg||'Error.')+'</div>'; btn.disabled=false; btn.textContent='Confirmar reserva'; cargarSlots(); }
+  }).catch(function(){ msgDiv.innerHTML='<div class="msg-err">Error de conexión.</div>'; btn.disabled=false; btn.textContent='Confirmar reserva'; });
+}
+
+function mostrarConfirmacion(nombre,vehiculo){
+  var s=selectedSlot;
+  setApp('<div class="card"><div class="confirmacion"><div class="check-icon">✅</div><h2>¡Hora reservada!</h2>'
+    +'<p class="sub">Tu cita quedó confirmada en Eisen Garage.</p>'
+    +'<div class="detalle"><p>🔧 Servicio: <span>'+selectedSvc.nombre+'</span></p>'
+    +'<p>📅 Fecha: <span>'+s.dia+' '+s.fechaDisplay+'</span></p>'
+    +'<p>🕐 Hora: <span>'+s.hora+' hrs</span></p>'
+    +'<p>👤 Nombre: <span>'+nombre+'</span></p>'
+    +(vehiculo?'<p>🚗 Vehículo: <span>'+vehiculo+'</span></p>':'')
+    +'</div><p class="footer-tel">📍 Gulutren 022, Peumo<br>📞 +56 9 6630 2552</p></div></div>');
+}
+
+function setApp(html){ document.getElementById('app').innerHTML=html; }
+function renderSteps(){
+  var bar=document.getElementById('steps-bar');
+  if(!bar){ bar=document.createElement('div'); bar.className='steps'; bar.id='steps-bar';
+    [1,2,3,4].forEach(function(n){ var d=document.createElement('div'); d.id='dot-'+n; bar.appendChild(d); });
+    document.querySelector('header').insertAdjacentElement('afterend',bar); }
+  [1,2,3,4].forEach(function(n){ var d=document.getElementById('dot-'+n); if(d) d.className='step-dot'+(n===step?' active':''); });
+}
+</script>
+</body>
+</html>

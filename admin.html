@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Eisen Garage</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f2f2f7;color:#1c1c1e;min-height:100vh}
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:340px;box-shadow:0 2px 12px rgba(0,0,0,.1);text-align:center}
+.login-card h2{color:#0f3460;margin-bottom:6px;font-size:1.3rem}
+.login-card p{font-size:.85rem;color:#8e8e93;margin-bottom:24px}
+#main-screen{display:none}
+.admin-header{background:#0f3460;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.admin-header h1{font-size:1.05rem;font-weight:700}
+.btn-logout{background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 12px;border-radius:8px;font-size:.82rem;cursor:pointer}
+.tab-bar{display:flex;background:#fff;border-bottom:1px solid #e5e5ea;overflow-x:auto}
+.tab{flex:1;min-width:75px;padding:12px 4px;border:none;background:none;font-size:.8rem;font-weight:600;color:#8e8e93;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:#0f3460;border-bottom-color:#0f3460}
+.tab-content{display:none;padding:14px 12px 60px;max-width:600px;margin:0 auto}
+.tab-content.active{display:block}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.card-title{font-size:.78rem;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.week-nav span{font-size:.88rem;font-weight:600;color:#0f3460}
+.btn-week{background:none;border:1.5px solid #e5e5ea;border-radius:8px;padding:7px 12px;font-size:.85rem;font-weight:600;color:#0f3460;cursor:pointer}
+.slot-card{border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid #e5e5ea}
+.slot-card.disponible{background:#fff}
+.slot-card.reservado{background:#eef2ff;border-color:#c7d2fe}
+.slot-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:4px}
+.slot-tiempo{font-weight:700;font-size:.95rem;color:#0f3460}
+.slot-svc{font-size:.83rem;color:#555;margin-bottom:3px}
+.slot-cliente{font-size:.88rem;font-weight:600}
+.slot-tel,.slot-extra{font-size:.82rem;color:#8e8e93;margin-top:1px}
+.slot-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-block}
+.badge.disp{background:#f2f2f7;color:#8e8e93}
+.est-pend{background:#fef3c7;color:#92400e}
+.est-conf{background:#d1fae5;color:#065f46}
+.est-nores{background:#f3f4f6;color:#374151}
+.est-canc{background:#fee2e2;color:#991b1b}
+.est-agend{background:#dbeafe;color:#1e40af}
+.est-desc{background:#f3f4f6;color:#6b7280}
+.estado-sel{padding:4px 7px;border:1px solid #e5e5ea;border-radius:6px;font-size:.78rem;background:#fff}
+.btn-sm{border:1px solid #e5e5ea;border-radius:6px;padding:5px 10px;font-size:.78rem;cursor:pointer;background:#fff;white-space:nowrap}
+.btn-liberar{border-color:#e24b4a;color:#e24b4a}
+.btn-copy{border-color:#0f3460;color:#0f3460}
+.btn-copy.copiado{background:#edfaf1;border-color:#059669;color:#059669}
+.dia-header{font-size:.88rem;font-weight:700;color:#0f3460;margin:16px 0 8px;padding-bottom:4px;border-bottom:2px solid #eef2ff}
+.dia-header:first-child{margin-top:0}
+.form-group{margin-bottom:12px}
+label.lbl{display:block;font-size:.78rem;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+input.inp,select.inp,textarea.inp{width:100%;padding:11px;border:1.5px solid #e5e5ea;border-radius:9px;font-size:.93rem;color:#1c1c1e;background:#fff;-webkit-appearance:none;font-family:inherit}
+input.inp:focus,select.inp:focus{outline:none;border-color:#0f3460}
+textarea.inp{resize:none;height:60px}
+.hint{font-size:.74rem;color:#8e8e93;margin-top:3px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{width:100%;padding:13px;background:#0f3460;color:#fff;border:none;border-radius:9px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:4px}
+.btn-primary:disabled{background:#c7c7cc;cursor:not-allowed}
+.btn-secondary{width:100%;padding:11px;background:#f2f2f7;color:#0f3460;border:1.5px solid #0f3460;border-radius:9px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:8px}
+.msg-ok{background:#edfaf1;color:#059669;border:1px solid #a7f3d0;padding:10px 13px;border-radius:9px;font-size:.85rem;margin-bottom:10px}
+.msg-err{background:#fff0f0;color:#c0392b;border:1px solid #f5c6cb;padding:10px 13px;border-radius:9px;font-size:.85rem;margin-bottom:10px}
+.dias-checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.dia-chk{display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer}
+.dia-chk input{width:15px;height:15px}
+.mas-preview{background:#f0f4ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 14px;font-size:.88rem;margin:8px 0;display:none}
+.btn-quick{padding:6px 12px;background:#f2f2f7;border:1px solid #e5e5ea;border-radius:6px;font-size:.78rem;cursor:pointer;margin-right:6px}
+.svc-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f2f2f7}
+.svc-row:last-child{border-bottom:none}
+.svc-nombre{font-size:.9rem;font-weight:600}
+.svc-id{font-size:.75rem;color:#8e8e93}
+.toggle-track{position:relative;width:42px;height:24px;background:#c7c7cc;border-radius:12px;display:inline-block;cursor:pointer;transition:background .2s}
+.toggle-track.on{background:#0f3460}
+.toggle-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-track.on .toggle-knob{transform:translateX(18px)}
+.regla-row{padding:10px 0;border-bottom:1px solid #f2f2f7}
+.regla-row:last-child{border-bottom:none}
+.regla-svc{font-size:.88rem;font-weight:600;margin-bottom:8px}
+.regla-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.worker-row{padding:10px 0;border-bottom:1px solid #f2f2f7}
+.worker-row:last-child{border-bottom:none}
+.worker-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.worker-nombre{font-size:.92rem;font-weight:600}
+.espera-card{background:#fff;border:1px solid #e5e5ea;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.espera-nombre{font-weight:700;font-size:.92rem}
+.espera-info{font-size:.82rem;color:#666;line-height:1.5;margin-bottom:3px}
+.espera-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.count-badge{display:inline-block;background:#e24b4a;color:#fff;border-radius:20px;padding:1px 7px;font-size:.75rem;font-weight:700;margin-left:4px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 40px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:14px;color:#0f3460}
+.btn-close-modal{float:right;background:none;border:none;font-size:1.2rem;cursor:pointer;color:#8e8e93}
+.spinner{width:24px;height:24px;border:2.5px solid #e5e5ea;border-top-color:#0f3460;border-radius:50%;animation:spin .7s linear infinite;margin:20px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vacio{text-align:center;padding:24px;color:#8e8e93;font-size:.88rem}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h2>🔧 Eisen Garage</h2>
+    <p>Panel de administración</p>
+    <div id="login-msg"></div>
+    <div class="form-group"><label class="lbl">Contraseña</label>
+      <input class="inp" type="password" id="login-pwd" onkeydown="if(event.key==='Enter')login()"/></div>
+    <button class="btn-primary" onclick="login()">Ingresar</button>
+  </div>
+</div>
+
+<div id="main-screen">
+  <div class="admin-header">
+    <h1>🔧 Eisen Garage Admin</h1>
+    <button class="btn-logout" onclick="logout()">Salir</button>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" id="tab-btn-agenda" onclick="showTab('agenda')">📅 Agenda</button>
+    <button class="tab" id="tab-btn-agregar" onclick="showTab('agregar')">➕ Agregar</button>
+    <button class="tab" id="tab-btn-espera" onclick="showTab('espera')">📋 Espera<span class="count-badge" id="espera-count" style="display:none">0</span></button>
+    <button class="tab" id="tab-btn-config" onclick="showTab('config')">⚙️ Config</button>
+  </div>
+
+  <div class="tab-content active" id="tab-agenda">
+    <div class="week-nav">
+      <button class="btn-week" onclick="cambiarSemana(-1)">◀</button>
+      <span id="week-label">—</span>
+      <button class="btn-week" onclick="cambiarSemana(1)">▶</button>
+    </div>
+    <div id="agenda-content"><div class="spinner"></div></div>
+    <button class="btn-secondary" onclick="abrirCitaManual()">➕ Cita manual (teléfono)</button>
+  </div>
+
+  <div class="tab-content" id="tab-agregar">
+    <div class="card">
+      <p class="card-title">Agregar slot individual</p>
+      <div id="msg-agregar"></div>
+      <div class="row-2">
+        <div class="form-group"><label class="lbl">Fecha</label><input class="inp" type="date" id="ag-fecha"/></div>
+        <div class="form-group"><label class="lbl">Hora</label><input class="inp" type="time" id="ag-hora" value="09:00"/></div>
+      </div>
+      <div class="form-group"><label class="lbl">Servicio</label><select class="inp" id="ag-svc" onchange="filtrarWorkers('ag')"></select></div>
+      <div class="form-group"><label class="lbl">Trabajador</label><select class="inp" id="ag-worker"></select></div>
+      <button class="btn-primary" onclick="agregarSlot()">Agregar slot</button>
+    </div>
+    <div class="card">
+      <p class="card-title">Crear slots masivos</p>
+      <div id="msg-masivos"></div>
+      <div class="form-group"><label class="lbl">Servicio</label><select class="inp" id="mas-svc" onchange="filtrarWorkers('mas');calcularPreview()"></select></div>
+      <div class="form-group"><label class="lbl">Trabajador</label><select class="inp" id="mas-worker" onchange="calcularPreview()"></select></div>
+      <div class="row-2">
+        <div class="form-group"><label class="lbl">Fecha inicio</label><input class="inp" type="date" id="mas-fi" onchange="calcularPreview()"/></div>
+        <div class="form-group"><label class="lbl">Fecha término</label><input class="inp" type="date" id="mas-ff" onchange="calcularPreview()"/></div>
+      </div>
+      <div class="form-group">
+        <label class="lbl">Días</label>
+        <div style="margin-bottom:6px">
+          <button class="btn-quick" onclick="marcarDias([1,2,3,4,5])">Lun–Vie</button>
+          <button class="btn-quick" onclick="marcarDias([1,2,3,4,5,6])">Lun–Sáb</button>
+          <button class="btn-quick" onclick="marcarDias([])">Limpiar</button>
+        </div>
+        <div class="dias-checks">
+          <label class="dia-chk"><input type="checkbox" id="mas-d-1" onchange="calcularPreview()"/> Lun</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-2" onchange="calcularPreview()"/> Mar</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-3" onchange="calcularPreview()"/> Mié</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-4" onchange="calcularPreview()"/> Jue</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-5" onchange="calcularPreview()"/> Vie</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-6" onchange="calcularPreview()"/> Sáb</label>
+          <label class="dia-chk"><input type="checkbox" id="mas-d-0" onchange="calcularPreview()"/> Dom</label>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label class="lbl">Hora inicio</label><input class="inp" type="time" id="mas-hi" value="09:00" onchange="calcularPreview()"/></div>
+        <div class="form-group"><label class="lbl">Hora término</label><input class="inp" type="time" id="mas-hf" value="18:00" onchange="calcularPreview()"/></div>
+      </div>
+      <div class="form-group"><label class="lbl">Duración slot (minutos)</label>
+        <input class="inp" type="number" id="mas-dur" value="60" min="15" onchange="calcularPreview()"/></div>
+      <div class="mas-preview" id="mas-preview"></div>
+      <button class="btn-primary" id="btn-masivos" onclick="crearMasivos()">Crear slots</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-espera">
+    <div id="espera-content"><div class="spinner"></div></div>
+  </div>
+
+  <div class="tab-content" id="tab-config">
+    <div class="card">
+      <p class="card-title">Servicios</p>
+      <div id="config-servicios"><div class="spinner"></div></div>
+    </div>
+    <div class="card">
+      <p class="card-title">Reglas de cupo</p>
+      <p class="hint" style="margin-bottom:10px">0 = sin límite.</p>
+      <div id="config-reglas"><div class="spinner"></div></div>
+      <button class="btn-primary" onclick="guardarReglas()" style="margin-top:14px">Guardar reglas</button>
+    </div>
+    <div class="card">
+      <p class="card-title">Trabajadores</p>
+      <div id="config-workers"><div class="spinner"></div></div>
+      <button class="btn-secondary" onclick="abrirNuevoWorker()">➕ Agregar trabajador</button>
+      <button class="btn-primary" onclick="guardarWorkers()" style="margin-top:8px">Guardar trabajadores</button>
+    </div>
+    <div class="card">
+      <p class="card-title">Cambiar contraseña</p>
+      <div id="msg-pwd"></div>
+      <div class="form-group"><label class="lbl">Contraseña actual</label><input class="inp" type="password" id="pwd-old"/></div>
+      <div class="form-group"><label class="lbl">Nueva contraseña</label><input class="inp" type="password" id="pwd-new"/></div>
+      <button class="btn-primary" onclick="cambiarPwd()">Cambiar contraseña</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-cita" style="display:none" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <button class="btn-close-modal" onclick="cerrarModal()">✕</button>
+    <h3>Cita manual</h3>
+    <div id="msg-manual"></div>
+    <div class="row-2">
+      <div class="form-group"><label class="lbl">Fecha</label><input class="inp" type="date" id="man-fecha"/></div>
+      <div class="form-group"><label class="lbl">Hora</label><input class="inp" type="time" id="man-hora" value="09:00"/></div>
+    </div>
+    <div class="form-group"><label class="lbl">Servicio</label><select class="inp" id="man-svc" onchange="filtrarWorkers('man')"></select></div>
+    <div class="form-group"><label class="lbl">Trabajador</label><select class="inp" id="man-worker"></select></div>
+    <div class="form-group"><label class="lbl">Nombre *</label><input class="inp" type="text" id="man-nombre"/></div>
+    <div class="form-group"><label class="lbl">Teléfono *</label><input class="inp" type="tel" id="man-tel"/></div>
+    <div class="form-group"><label class="lbl">Vehículo</label><input class="inp" type="text" id="man-vehiculo" placeholder="Opcional"/></div>
+    <div class="form-group"><label class="lbl">Mensaje</label><textarea class="inp" id="man-msg"></textarea></div>
+    <button class="btn-primary" id="btn-man-conf" onclick="confirmarManual()">Confirmar cita</button>
+  </div>
+</div>
+
+<script>
+// ⚠️ REEMPLAZA CON TU URL DE APPS SCRIPT
+var API = 'https://script.google.com/macros/s/AKfycbyK2G3kD7ln2BROKOKuLmWFgVPBH6mQ74Q-wsX2YuzlbvrEiBDFa0566NuIufHwmqCf/exec';
+
+var configData={trabajadores:[],servicios:[],reglas:[]};
+var agendaData=[], esperaData=[];
+var currentMonday=getMondayHoy();
+var MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+function apiGet(action,params){
+  var url=API+'?action='+action;
+  if(params) Object.keys(params).forEach(function(k){url+='&'+k+'='+encodeURIComponent(params[k]);});
+  return fetch(url).then(function(r){return r.json();});
+}
+function apiPost(data){
+  return fetch(API,{method:'POST',body:JSON.stringify(data)}).then(function(r){return r.json();});
+}
+
+window.onload=function(){ if(sessionStorage.getItem('eg_admin')==='1') showMain(); };
+
+function login(){
+  var pwd=document.getElementById('login-pwd').value; if(!pwd)return;
+  apiGet('verifyPassword',{pwd:pwd}).then(function(r){
+    if(r.ok){sessionStorage.setItem('eg_admin','1');showMain();}
+    else document.getElementById('login-msg').innerHTML='<div class="msg-err">Contraseña incorrecta.</div>';
+  });
+}
+function logout(){sessionStorage.removeItem('eg_admin');location.reload();}
+
+function showMain(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-screen').style.display='block';
+  cargarConfig(); cargarAgenda(); cargarEspera();
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('tab-btn-'+name).classList.add('active');
+}
+
+function getMondayHoy(){
+  var d=new Date(),dow=d.getDay(); d.setDate(d.getDate()+(dow===0?-6:1-dow)); return dstr(d);
+}
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pad(n){return String(n).padStart(2,'0');}
+function addDays(s,n){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return dstr(d);}
+function weekLabel(mon){var sun=addDays(mon,6),pm=mon.split('-'),ps=sun.split('-');return pm[2]+' '+MESES[+pm[1]-1]+' – '+ps[2]+' '+MESES[+ps[1]-1]+' '+pm[0];}
+function diaNombre(s){var D=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],p=s.split('-');return D[new Date(+p[0],+p[1]-1,+p[2]).getDay()];}
+function estadoCss(e){return {Pendiente:'est-pend',Confirmado:'est-conf','No responde':'est-nores',Cancelado:'est-canc',Agendado:'est-agend',Descartado:'est-desc',Contactado:'est-agend'}[e]||'est-pend';}
+
+function cambiarSemana(dir){currentMonday=addDays(currentMonday,dir*7);cargarAgenda();}
+
+function cargarAgenda(){
+  document.getElementById('week-label').textContent=weekLabel(currentMonday);
+  document.getElementById('agenda-content').innerHTML='<div class="spinner"></div>';
+  apiGet('getAgendaSemana',{fecha:currentMonday}).then(renderAgenda).catch(function(){
+    document.getElementById('agenda-content').innerHTML='<div class="vacio">Error al cargar.</div>';
+  });
+}
+
+function renderAgenda(slots){
+  agendaData=slots||[];
+  if(!agendaData.length){document.getElementById('agenda-content').innerHTML='<div class="vacio">Sin slots esta semana.</div>';return;}
+  var grupos={};
+  agendaData.forEach(function(s){if(!grupos[s.fecha])grupos[s.fecha]=[];grupos[s.fecha].push(s);});
+  var html='';
+  Object.keys(grupos).sort().forEach(function(f){
+    html+='<div class="dia-header">'+diaNombre(f)+' '+f.split('-').reverse().join('/')+'</div>';
+    grupos[f].forEach(function(s){
+      html+='<div class="slot-card '+(s.disponible?'disponible':'reservado')+'">';
+      html+='<div class="slot-top"><span class="slot-tiempo">'+s.hora+' hrs</span><div style="display:flex;gap:5px;flex-wrap:wrap">';
+      if(!s.disponible&&s.nombre) html+='<span class="badge '+estadoCss(s.estado)+'" id="estbadge-'+s.sheetRow+'">'+s.estado+'</span>';
+      if(s.disponible) html+='<span class="badge disp">Disponible</span>';
+      html+='</div></div>';
+      html+='<div class="slot-svc">'+s.svcNombre+(s.trabajador?' · '+s.trabajador:'')+'</div>';
+      if(!s.disponible&&s.nombre){
+        html+='<div class="slot-cliente">👤 '+s.nombre+'</div>';
+        html+='<div class="slot-tel">📞 '+s.telefono+'</div>';
+        if(s.vehiculo) html+='<div class="slot-extra">🚗 '+s.vehiculo+'</div>';
+        if(s.mensaje) html+='<div class="slot-extra">💬 '+s.mensaje+'</div>';
+        html+='<div class="slot-actions">';
+        html+='<select class="estado-sel" onchange="cambiarEstado('+s.sheetRow+',this.value)">';
+        ['Pendiente','Confirmado','No responde','Cancelado'].forEach(function(o){html+='<option'+(o===s.estado?' selected':'')+'>'+o+'</option>';});
+        html+='</select>';
+        html+='<button class="btn-sm btn-copy" id="cpybtn-'+s.sheetRow+'" onclick="copiarMensajeReserva('+s.sheetRow+',this)">📋 Copiar</button>';
+        html+='<button class="btn-sm btn-liberar" onclick="liberarSlot('+s.sheetRow+')">Liberar</button>';
+        html+='</div>';
+      }
+      if(s.disponible) html+='<div class="slot-actions"><button class="btn-sm btn-liberar" onclick="eliminarSlot('+s.sheetRow+')">Eliminar slot</button></div>';
+      html+='</div>';
+    });
+  });
+  document.getElementById('agenda-content').innerHTML=html;
+}
+
+function cambiarEstado(sheetRow,estado){
+  var badge=document.getElementById('estbadge-'+sheetRow);
+  if(badge){badge.textContent=estado;badge.className='badge '+estadoCss(estado);}
+  var slot=agendaData.find(function(s){return s.sheetRow===sheetRow;}); if(slot) slot.estado=estado;
+  apiPost({action:'updateEstadoReserva',sheetRow:sheetRow,estado:estado});
+}
+
+function copiarMensajeReserva(sheetRow,btn){
+  var s=agendaData.find(function(x){return x.sheetRow===sheetRow;}); if(!s)return;
+  var txt='Hola '+s.nombre+', te escribimos de Eisen Garage para confirmar tu solicitud de agendamiento.\n\n'
+    +'Servicio: '+s.svcNombre+'\nFecha: '+s.dia+' '+s.fechaDisplay+'\nHora: '+s.hora+' hrs\n'
+    +'Vehículo: '+(s.vehiculo||'No informado')+'\n\n'
+    +'Por favor confírmanos si asistirás en ese horario.\n\n'
+    +'Importante: si no puedes asistir, avísanos con anticipación para liberar el cupo.\n\n'
+    +'Eisen Garage\n+56 9 6630 2552';
+  copiarTexto(txt,btn);
+}
+
+function liberarSlot(r){if(!confirm('¿Liberar este slot?'))return;apiPost({action:'cancelarSlotAdmin',sheetRow:r}).then(function(res){if(res.ok)cargarAgenda();});}
+function eliminarSlot(r){if(!confirm('¿Eliminar este slot?'))return;apiPost({action:'cancelarSlotAdmin',sheetRow:r}).then(function(res){if(res.ok)cargarAgenda();});}
+
+function poblarSelects(){
+  ['ag-svc','man-svc','mas-svc'].forEach(function(id){
+    var sel=document.getElementById(id); if(!sel)return;
+    sel.innerHTML=configData.servicios.map(function(s){return '<option value="'+s.id+'">'+s.nombre+'</option>';}).join('');
+  });
+  filtrarWorkers('ag'); filtrarWorkers('man'); filtrarWorkers('mas');
+}
+
+function filtrarWorkers(prefix){
+  var svcSel=document.getElementById(prefix+'-svc'),wSel=document.getElementById(prefix+'-worker');
+  if(!svcSel||!wSel)return;
+  var svcId=svcSel.value;
+  var wks=configData.trabajadores.filter(function(t){return t.activo&&t.servicios.includes(svcId);});
+  wSel.innerHTML=wks.length?wks.map(function(w){return '<option value="'+w.nombre+'">'+w.nombre+'</option>';}).join(''):'<option value="">Sin trabajador</option>';
+}
+
+function agregarSlot(){
+  var fecha=document.getElementById('ag-fecha').value,hora=document.getElementById('ag-hora').value;
+  var svcId=document.getElementById('ag-svc').value,wk=document.getElementById('ag-worker').value;
+  var msg=document.getElementById('msg-agregar');
+  if(!fecha||!hora||!svcId){msg.innerHTML='<div class="msg-err">Completa todos los campos.</div>';return;}
+  apiPost({action:'addSlotAdmin',fecha:fecha,hora:hora,svcId:svcId,trabajador:wk}).then(function(r){
+    if(r.ok){msg.innerHTML='<div class="msg-ok">✓ Slot agregado.</div>';cargarAgenda();}
+    else msg.innerHTML='<div class="msg-err">Error al agregar.</div>';
+  });
+}
+
+function marcarDias(dias){
+  [0,1,2,3,4,5,6].forEach(function(d){var cb=document.getElementById('mas-d-'+d);if(cb)cb.checked=dias.includes(d);});
+  calcularPreview();
+}
+
+function getDiasMasivos(){return [0,1,2,3,4,5,6].filter(function(d){var cb=document.getElementById('mas-d-'+d);return cb&&cb.checked;});}
+
+function calcularPreview(){
+  var fi=document.getElementById('mas-fi').value,ff=document.getElementById('mas-ff').value;
+  var hi=document.getElementById('mas-hi').value,hf=document.getElementById('mas-hf').value;
+  var dur=parseInt(document.getElementById('mas-dur').value)||60,dias=getDiasMasivos();
+  var prev=document.getElementById('mas-preview');
+  if(!fi||!ff||!hi||!hf||!dias.length){prev.style.display='none';return;}
+  var p0=fi.split('-'),p1=ff.split('-'),d=new Date(+p0[0],+p0[1]-1,+p0[2]),end=new Date(+p1[0],+p1[1]-1,+p1[2]);
+  var mI=parseInt(hi.split(':')[0])*60+parseInt(hi.split(':')[1]||0);
+  var mF=parseInt(hf.split(':')[0])*60+parseInt(hf.split(':')[1]||0);
+  var count=0;
+  while(d<=end){if(dias.includes(d.getDay())){var m=mI;while(m<mF){count++;m+=dur;}}d.setDate(d.getDate()+1);}
+  prev.style.display='block';
+  prev.innerHTML='Se crearán aprox. <strong>'+count+' slots</strong> (duplicados omitidos automáticamente).';
+}
+
+function crearMasivos(){
+  var fi=document.getElementById('mas-fi').value,ff=document.getElementById('mas-ff').value;
+  var hi=document.getElementById('mas-hi').value,hf=document.getElementById('mas-hf').value;
+  var dur=parseInt(document.getElementById('mas-dur').value)||60;
+  var svcId=document.getElementById('mas-svc').value,wk=document.getElementById('mas-worker').value;
+  var dias=getDiasMasivos(),msg=document.getElementById('msg-masivos');
+  if(!fi||!ff||!hi||!hf||!svcId||!dias.length){msg.innerHTML='<div class="msg-err">Completa todos los campos.</div>';return;}
+  var btn=document.getElementById('btn-masivos'); btn.disabled=true; btn.textContent='Creando…'; msg.innerHTML='';
+  apiPost({action:'crearSlotsMasivos',fechaInicio:fi,fechaFin:ff,horaInicio:hi,horaFin:hf,duracionMin:dur,svcId:svcId,trabajador:wk,dias:dias})
+  .then(function(r){
+    btn.disabled=false; btn.textContent='Crear slots';
+    if(r.ok){msg.innerHTML='<div class="msg-ok">✓ Creados: '+r.creados+'. Omitidos: '+r.omitidos+'.</div>';document.getElementById('mas-preview').style.display='none';cargarAgenda();}
+    else msg.innerHTML='<div class="msg-err">Error: '+(r.msg||'desconocido')+'</div>';
+  });
+}
+
+function abrirCitaManual(){document.getElementById('modal-cita').style.display='flex';poblarSelects();}
+function cerrarModal(){document.getElementById('modal-cita').style.display='none';}
+
+function confirmarManual(){
+  var fecha=document.getElementById('man-fecha').value,hora=document.getElementById('man-hora').value;
+  var svcId=document.getElementById('man-svc').value,wk=document.getElementById('man-worker').value;
+  var nombre=document.getElementById('man-nombre').value.trim(),tel=document.getElementById('man-tel').value.trim();
+  var veh=document.getElementById('man-vehiculo').value.trim(),msg=document.getElementById('man-msg').value.trim();
+  var msgDiv=document.getElementById('msg-manual');
+  if(!fecha||!hora||!svcId||!nombre||!tel){msgDiv.innerHTML='<div class="msg-err">Completa los campos obligatorios.</div>';return;}
+  var svc=configData.servicios.find(function(s){return s.id===svcId;});
+  var btn=document.getElementById('btn-man-conf'); btn.disabled=true; btn.textContent='Guardando…';
+  apiPost({action:'addCitaManual',fecha:fecha,hora:hora,svcId:svcId,svcNombre:svc?svc.nombre:svcId,trabajador:wk,nombre:nombre,telefono:tel,vehiculo:veh,mensaje:msg})
+  .then(function(r){
+    btn.disabled=false; btn.textContent='Confirmar cita';
+    if(r.ok){msgDiv.innerHTML='<div class="msg-ok">✓ Cita agendada.</div>';cargarAgenda();setTimeout(cerrarModal,1500);}
+    else msgDiv.innerHTML='<div class="msg-err">Error al guardar.</div>';
+  });
+}
+
+function cargarEspera(){
+  apiGet('getListaEspera').then(renderEspera).catch(function(){
+    document.getElementById('espera-content').innerHTML='<div class="vacio">Error al cargar.</div>';
+  });
+}
+
+function renderEspera(data){
+  esperaData=data||[];
+  var pending=esperaData.filter(function(s){return s.estado==='Pendiente';}).length;
+  var badge=document.getElementById('espera-count');
+  badge.textContent=pending; badge.style.display=pending>0?'inline-block':'none';
+  if(!esperaData.length){document.getElementById('espera-content').innerHTML='<div class="vacio">Sin solicitudes en lista de espera.</div>';return;}
+  var html='';
+  esperaData.forEach(function(s){
+    html+='<div class="espera-card"><div style="display:flex;justify-content:space-between;margin-bottom:4px">';
+    html+='<div><div class="espera-nombre">'+s.nombre+'</div><div style="font-size:.8rem;color:#555">'+s.svcNombre+'</div></div>';
+    html+='<span class="badge '+estadoCss(s.estado)+'">'+s.estado+'</span></div>';
+    html+='<div class="espera-info">📞 '+s.telefono+' · 📅 '+s.fechaDisplay+(s.vehiculo?' · 🚗 '+s.vehiculo:'')+'</div>';
+    if(s.preferencia) html+='<div class="espera-info">⏰ '+s.preferencia+'</div>';
+    if(s.mensaje) html+='<div class="espera-info">💬 '+s.mensaje+'</div>';
+    html+='<div class="espera-actions"><select class="estado-sel" onchange="cambiarEstadoEspera('+s.sheetRow+',this.value)">';
+    ['Pendiente','Contactado','Agendado','No responde','Descartado'].forEach(function(o){html+='<option'+(o===s.estado?' selected':'')+'>'+o+'</option>';});
+    html+='</select><button class="btn-sm btn-copy" onclick="copiarMensajeEspera('+s.sheetRow+',this)">📋 Copiar</button></div></div>';
+  });
+  document.getElementById('espera-content').innerHTML=html;
+}
+
+function cambiarEstadoEspera(sheetRow,estado){
+  var s=esperaData.find(function(x){return x.sheetRow===sheetRow;});if(s)s.estado=estado;
+  apiPost({action:'updateEstadoEspera',sheetRow:sheetRow,estado:estado}).then(function(){renderEspera(esperaData);});
+}
+
+function copiarMensajeEspera(sheetRow,btn){
+  var s=esperaData.find(function(x){return x.sheetRow===sheetRow;}); if(!s)return;
+  var txt='Hola '+s.nombre+', te escribimos de Eisen Garage.\n\nRecibimos tu solicitud para '+s.svcNombre+'.\n'
+    +'En este momento estamos revisando disponibilidad para coordinar una hora.\n\n'
+    +'Vehículo: '+(s.vehiculo||'No informado')+'\nPreferencia: '+(s.preferencia||'No especificada')+'\n\n'
+    +'Te contactamos para confirmar si aún necesitas el servicio y coordinar un cupo.\n\nEisen Garage\n+56 9 6630 2552';
+  copiarTexto(txt,btn);
+}
+
+function copiarTexto(texto,btn){
+  var orig=btn.textContent;
+  function ok(){btn.textContent='✓ Copiado';btn.classList.add('copiado');setTimeout(function(){btn.textContent=orig;btn.classList.remove('copiado');},2000);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(texto).then(ok).catch(function(){fb(texto,ok);});}
+  else fb(texto,ok);
+}
+function fb(texto,ok){var ta=document.createElement('textarea');ta.value=texto;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');ok();}catch(e){alert('Copia manualmente:\n\n'+texto);}document.body.removeChild(ta);}
+
+function cargarConfig(){
+  apiGet('getConfigAdmin').then(function(data){configData=data;renderConfigServicios();renderConfigReglas();renderConfigWorkers();poblarSelects();});
+}
+
+function renderConfigServicios(){
+  var html='';
+  configData.servicios.forEach(function(s){
+    html+='<div class="svc-row"><div><div class="svc-nombre">'+s.nombre+'</div><div class="svc-id">'+s.id+'</div></div>'
+      +'<div class="toggle-track'+(s.activo?' on':'')+'" id="tog-'+s.id+'" onclick="toggleSvc(\''+s.id+'\')">'
+      +'<div class="toggle-knob"></div></div></div>';
+  });
+  document.getElementById('config-servicios').innerHTML=html||'<div class="vacio">Sin servicios.</div>';
+}
+
+function toggleSvc(id){
+  var svc=configData.servicios.find(function(s){return s.id===id;});if(!svc)return;
+  svc.activo=!svc.activo;
+  document.getElementById('tog-'+id).classList.toggle('on',svc.activo);
+  apiPost({action:'toggleServicioAdmin',svcId:id,activo:svc.activo});
+}
+
+function renderConfigReglas(){
+  var html='';
+  configData.reglas.forEach(function(r){
+    var svc=configData.servicios.find(function(s){return s.id===r.svcId;});
+    html+='<div class="regla-row"><div class="regla-svc">'+(svc?svc.nombre:r.svcId)+'</div>';
+    html+='<div class="regla-fields">'
+      +'<div><label class="lbl">Máx/día</label><input class="inp" type="number" min="0" id="rd-'+r.svcId+'" value="'+r.maxDia+'"/></div>'
+      +'<div><label class="lbl">Máx/semana</label><input class="inp" type="number" min="0" id="rs-'+r.svcId+'" value="'+r.maxSemana+'"/></div>'
+      +'</div><label class="lbl">Días permitidos</label><div class="dias-checks">';
+    [['Dom',0],['Lun',1],['Mar',2],['Mié',3],['Jue',4],['Vie',5],['Sáb',6]].forEach(function(d){
+      html+='<label class="dia-chk"><input type="checkbox" id="rdd-'+r.svcId+'-'+d[1]+'" '+(r.dias.includes(d[1])?'checked':'')+'/> '+d[0]+'</label>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('config-reglas').innerHTML=html||'<div class="vacio">Sin reglas.</div>';
+}
+
+function guardarReglas(){
+  var reglas=configData.reglas.map(function(r){
+    return {svcId:r.svcId,maxDia:parseInt(document.getElementById('rd-'+r.svcId).value)||0,
+      maxSemana:parseInt(document.getElementById('rs-'+r.svcId).value)||0,
+      dias:[0,1,2,3,4,5,6].filter(function(n){var cb=document.getElementById('rdd-'+r.svcId+'-'+n);return cb&&cb.checked;})};
+  });
+  apiPost({action:'updateReglasAdmin',reglas:reglas}).then(function(r){alert(r.ok?'✓ Reglas guardadas.':'Error.');});
+}
+
+function renderConfigWorkers(){
+  var html='';
+  configData.trabajadores.forEach(function(t,i){
+    var svcsNames=t.servicios.map(function(id){var s=configData.servicios.find(function(x){return x.id===id;});return s?s.nombre:id;}).join(', ');
+    html+='<div class="worker-row"><div class="worker-top">'
+      +'<div><div class="worker-nombre">'+t.nombre+'</div><div style="font-size:.78rem;color:#8e8e93">'+svcsNames+'</div></div>'
+      +'<div class="toggle-track'+(t.activo?' on':'')+'" id="wtog-'+i+'" onclick="toggleWorker('+i+')">'
+      +'<div class="toggle-knob"></div></div></div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+    configData.servicios.forEach(function(s){
+      html+='<label class="dia-chk"><input type="checkbox" id="ws-'+i+'-'+s.id+'" '+(t.servicios.includes(s.id)?'checked':'')+'/> '+s.id+'</label>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('config-workers').innerHTML=html||'<div class="vacio">Sin trabajadores.</div>';
+}
+
+function toggleWorker(i){configData.trabajadores[i].activo=!configData.trabajadores[i].activo;document.getElementById('wtog-'+i).classList.toggle('on',configData.trabajadores[i].activo);}
+
+function abrirNuevoWorker(){
+  var n=prompt('Nombre del trabajador:');if(!n||!n.trim())return;
+  configData.trabajadores.push({nombre:n.trim(),servicios:[],activo:true});renderConfigWorkers();
+}
+
+function guardarWorkers(){
+  var t=configData.trabajadores.map(function(x,i){
+    return {nombre:x.nombre,activo:configData.trabajadores[i].activo,
+      servicios:configData.servicios.filter(function(s){var cb=document.getElementById('ws-'+i+'-'+s.id);return cb&&cb.checked;}).map(function(s){return s.id;})};
+  });
+  apiPost({action:'updateTrabaladoresAdmin',trabajadores:t}).then(function(r){if(r.ok){alert('✓ Guardado.');cargarConfig();}else alert('Error.');});
+}
+
+function cambiarPwd(){
+  var old=document.getElementById('pwd-old').value,nw=document.getElementById('pwd-new').value,msg=document.getElementById('msg-pwd');
+  if(!old||!nw){msg.innerHTML='<div class="msg-err">Completa ambos campos.</div>';return;}
+  apiPost({action:'changePassword',oldPwd:old,newPwd:nw}).then(function(r){
+    if(r.ok)msg.innerHTML='<div class="msg-ok">✓ Contraseña cambiada.</div>';
+    else msg.innerHTML='<div class="msg-err">'+r.msg+'</div>';
+  });
+}
+</script>
+</body>
+</html>
